@@ -1,0 +1,47 @@
+assert CumWithinQty / trades on separate stream: Invariant CumWithinQty is violated.
+
+  1. Initial predicate
+       mCum = {"o1":0}
+       mQty = {"o1":0}
+       mState = {"o1":"None"}
+       modsSent = {"o1":0}
+       pendQty = {"o1":0}
+       pending = {"o1":"none"}
+       snapCum = {"o1":0}
+       toM = []
+       toMT = []
+       toX = []
+       xCum = {"o1":0}
+       xQty = {"o1":0}
+       xState = {"o1":"None"}
+  2. SendNew(o1)
+       mQty: {"o1":0} -> {"o1":2}
+       mState: {"o1":"None"} -> {"o1":"PendingNew"}
+       pending: {"o1":"none"} -> {"o1":"new"}
+       toX: [] -> [{"o":"o1","q":2,"type":"New"}]
+  3. ExchReceive
+       toM: [] -> [{"leaves":2,"o":"o1","q":2,"type":"Ack"}]
+       toX: [{"o":"o1","q":2,"type":"New"}] -> []
+       xQty: {"o1":0} -> {"o1":2}
+       xState: {"o1":"None"} -> {"o1":"Open"}
+  4. MainApply
+       mState: {"o1":"PendingNew"} -> {"o1":"Live"}
+       pending: {"o1":"new"} -> {"o1":"none"}
+       toM: [{"leaves":2,"o":"o1","q":2,"type":"Ack"}] -> []
+  5. SendModify(o1,3)
+       modsSent: {"o1":0} -> {"o1":1}
+       pendQty: {"o1":0} -> {"o1":3}
+       pending: {"o1":"none"} -> {"o1":"mod"}
+       toX: [] -> [{"o":"o1","q":3,"type":"Mod"}]
+  6. ExchReceive
+       toM: [] -> [{"leaves":3,"o":"o1","q":3,"type":"ModAck"}]
+       toX: [{"o":"o1","q":3,"type":"Mod"}] -> []
+       xQty: {"o1":2} -> {"o1":3}
+  7. ExchFill(o1,3)
+       toMT: [] -> [{"leaves":0,"o":"o1","q":3,"type":"Fill"}]
+       xCum: {"o1":0} -> {"o1":3}
+       xState: {"o1":"Open"} -> {"o1":"Filled"}
+  8. MainApplyTrade
+       mCum: {"o1":0} -> {"o1":3}
+       mState: {"o1":"Live"} -> {"o1":"Filled"}
+       toMT: [{"leaves":0,"o":"o1","q":3,"type":"Fill"}] -> []

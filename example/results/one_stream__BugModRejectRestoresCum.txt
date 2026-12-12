@@ -1,0 +1,48 @@
+BugModRejectRestoresCum / one stream: Invariant AgreeWhenQuiet is violated.
+
+  1. Initial predicate
+       mCum = {"o1":0}
+       mQty = {"o1":0}
+       mState = {"o1":"None"}
+       modsSent = {"o1":0}
+       pendQty = {"o1":0}
+       pending = {"o1":"none"}
+       snapCum = {"o1":0}
+       toM = []
+       toMT = []
+       toX = []
+       xCum = {"o1":0}
+       xQty = {"o1":0}
+       xState = {"o1":"None"}
+  2. SendNew(o1)
+       mQty: {"o1":0} -> {"o1":2}
+       mState: {"o1":"None"} -> {"o1":"PendingNew"}
+       pending: {"o1":"none"} -> {"o1":"new"}
+       toX: [] -> [{"o":"o1","q":2,"type":"New"}]
+  3. ExchReceive
+       toM: [] -> [{"leaves":2,"o":"o1","q":2,"type":"Ack"}]
+       toX: [{"o":"o1","q":2,"type":"New"}] -> []
+       xQty: {"o1":0} -> {"o1":2}
+       xState: {"o1":"None"} -> {"o1":"Open"}
+  4. ExchFill(o1,1)
+       toM: [{"leaves":2,"o":"o1","q":2,"type":"Ack"}] -> [{"leaves":2,"o":"o1","q":2,"type":"Ack"},{"leaves":1,"o":"o1","q":1,"type":"Fill"}]
+       xCum: {"o1":0} -> {"o1":1}
+  5. MainApply
+       mState: {"o1":"PendingNew"} -> {"o1":"Live"}
+       pending: {"o1":"new"} -> {"o1":"none"}
+       toM: [{"leaves":2,"o":"o1","q":2,"type":"Ack"},{"leaves":1,"o":"o1","q":1,"type":"Fill"}] -> [{"leaves":1,"o":"o1","q":1,"type":"Fill"}]
+  6. SendModify(o1,1)
+       modsSent: {"o1":0} -> {"o1":1}
+       pendQty: {"o1":0} -> {"o1":1}
+       pending: {"o1":"none"} -> {"o1":"mod"}
+       toX: [] -> [{"o":"o1","q":1,"type":"Mod"}]
+  7. ExchReceive
+       toM: [{"leaves":1,"o":"o1","q":1,"type":"Fill"}] -> [{"leaves":1,"o":"o1","q":1,"type":"Fill"},{"leaves":0,"o":"o1","q":0,"type":"ModRej"}]
+       toX: [{"o":"o1","q":1,"type":"Mod"}] -> []
+  8. MainApply
+       mCum: {"o1":0} -> {"o1":1}
+       toM: [{"leaves":1,"o":"o1","q":1,"type":"Fill"},{"leaves":0,"o":"o1","q":0,"type":"ModRej"}] -> [{"leaves":0,"o":"o1","q":0,"type":"ModRej"}]
+  9. MainApply
+       mCum: {"o1":1} -> {"o1":0}
+       pending: {"o1":"mod"} -> {"o1":"none"}
+       toM: [{"leaves":0,"o":"o1","q":0,"type":"ModRej"}] -> []

@@ -1,0 +1,35 @@
+{
+  "envs": {
+    "one stream": {"set": {"TradesOnSeparateStream": "FALSE"}},
+    "trades on separate stream": {"set": {"TradesOnSeparateStream": "TRUE"}}
+  },
+  "variants": {
+    "correct": {
+      "expect": {"one stream": "pass", "trades on separate stream": "pass"}
+    },
+    "BugCancelRejectSetsLive": {
+      "set": {"BugCancelRejectSetsLive": "TRUE"},
+      "expect": {"one stream": "FAILS", "trades on separate stream": "FAILS"}
+    },
+    "BugModRejectRestoresCum": {
+      "set": {"BugModRejectRestoresCum": "TRUE"},
+      "expect": {"one stream": "FAILS", "trades on separate stream": "FAILS"}
+    },
+    "BugIgnoreFillsWhenTerminal": {
+      "set": {"BugIgnoreFillsWhenTerminal": "TRUE"},
+      "expect": {"one stream": "pass", "trades on separate stream": "FAILS"}
+    },
+    "BugFilledFromOwnQty": {
+      "set": {"BugFilledFromOwnQty": "TRUE"},
+      "expect": {"one stream": "pass", "trades on separate stream": "FAILS"}
+    },
+    "BugRiskIgnoresPendingModify": {
+      "set": {"BugRiskIgnoresPendingModify": "TRUE"},
+      "expect": {"one stream": "FAILS", "trades on separate stream": "FAILS"}
+    },
+    "assert CumWithinQty": {
+      "invariants": ["CumWithinQty"],
+      "expect": {"one stream": "pass", "trades on separate stream": "FAILS"}
+    }
+  }
+}

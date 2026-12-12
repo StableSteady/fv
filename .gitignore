@@ -1,0 +1,16 @@
+# TLC jar (fetched by tools/get_tla_tools.sh)
+tools/vendor/
+
+# TLC by-products
+states/
+*_TTrace_*.tla
+*_TTrace_*.bin
+*.dot
+*.st
+
+# Python
+__pycache__/
+*.pyc
+
+# Build output of the C++ test
+build/
